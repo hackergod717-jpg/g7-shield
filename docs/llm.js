@@ -39,8 +39,12 @@
         }
       }
       var attempts = [];
-      if (global.navigator && navigator.gpu)
-        attempts.push({device: "webgpu", dtype: "q4f16"});
+      if (global.navigator && navigator.gpu) {
+        try {
+          var adapter = await navigator.gpu.requestAdapter();
+          if (adapter) attempts.push({device: "webgpu", dtype: "q4f16"});
+        } catch (e) { /* no usable GPU adapter; WASM only */ }
+      }
       attempts.push({device: "wasm", dtype: "q8"});
       var lastError = null;
       for (var i = 0; i < attempts.length; i++) {
