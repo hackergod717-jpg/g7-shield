@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G7 Shield AI — نموذج الأمن السيبراني</title>
+<style>
+  :root{--bg:#0b1020;--card:#141b33;--card2:#1a2342;--text:#eef1ff;--muted:#9aa6cc;
+        --accent:#22d3ee;--accent2:#34d399;--border:#26315c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:
+       radial-gradient(900px 500px at 80% -10%,#164e63 0,transparent 60%),var(--bg);
+       color:var(--text);min-height:100vh}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 14px 40px}
+  header{text-align:center;padding:18px 0 8px}
+  .logo{font-size:52px;line-height:1}
+  h1{margin:6px 0 2px;font-size:30px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 14px}
+  .tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 16px}
+  .tabs button{background:var(--card);color:var(--text);border:1px solid var(--border);
+    border-radius:999px;padding:9px 18px;cursor:pointer;font-size:15px}
+  .tabs button.active{background:var(--accent);color:#06202b;border-color:var(--accent);font-weight:700}
+  .panel{display:none;background:var(--card);border:1px solid var(--border);
+    border-radius:18px;padding:16px}
+  .panel.active{display:block}
+  #chat{height:46vh;min-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+  .msg{max-width:88%;padding:11px 14px;border-radius:16px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+  .me{align-self:flex-start;background:var(--accent);color:#06202b;border-bottom-right-radius:4px}
+  .bot{align-self:flex-end;background:var(--card2);border:1px solid var(--border);border-bottom-left-radius:4px}
+  .meta{font-size:12px;color:var(--muted);margin-top:6px}
+  .row{display:flex;gap:8px;margin-top:12px}
+  input[type=text],textarea{flex:1;background:#0d1430;color:var(--text);
+    border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+  textarea{width:100%;min-height:110px;resize:vertical}
+  .send{background:var(--accent2);color:#052e22;border:0;border-radius:12px;
+    padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .chip{background:#0d1430;border:1px solid var(--border);color:var(--muted);
+    border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  .result{margin-top:14px;background:#0d1430;border:1px solid var(--border);
+    border-radius:12px;padding:14px;line-height:1.9;display:none;white-space:pre-wrap}
+  .note{color:var(--muted);font-size:13px;line-height:1.8}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🛡️</div>
+    <h1>G7 <span>Shield</span> AI</h1>
+    <p class="sub">نموذج ذكاء اصطناعي متخصص بالأمن السيبراني الدفاعي — بالعربي واللهجة العراقية</p>
+  </header>
+
+  <div class="tabs">
+    <button class="active" data-tab="chatPanel">💬 اسأل النموذج</button>
+    <button data-tab="urlPanel">🔗 فحص رابط</button>
+    <button data-tab="msgPanel">✉️ فحص رسالة</button>
+    <button data-tab="pwPanel">🔑 قوة كلمة المرور</button>
+  </div>
+
+  <section class="panel active" id="chatPanel">
+    <div id="chat"></div>
+    <div class="row">
+      <input type="text" id="q" placeholder="اسألني… مثال: حسابي انخترق شنو اسوي؟" autocomplete="off">
+      <button class="send" id="sendBtn">إرسال</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="panel" id="urlPanel">
+    <p class="note">الصق أي رابط مشبوه وسأفحص علامات التصيّد فيه. الفحص تحليلي ولا يفتح الرابط.</p>
+    <div class="row">
+      <input type="text" id="url" placeholder="https://example.com" dir="ltr" style="text-align:left">
+      <button class="send" id="urlBtn">افحص</button>
+    </div>
+    <div class="result" id="urlResult"></div>
+  </section>
+
+  <section class="panel" id="msgPanel">
+    <p class="note">الصق نص رسالة أو إيميل مشبوه وسأحلّل علامات الاحتيال فيه.</p>
+    <textarea id="msg" placeholder="مثال: عاجل! سيُغلق حسابك اليوم، أكّد كلمة المرور من الرابط…"></textarea>
+    <div class="row"><button class="send" id="msgBtn">حلّل الرسالة</button></div>
+    <div class="result" id="msgResult"></div>
+  </section>
+
+  <section class="panel" id="pwPanel">
+    <p class="note">جرّب كلمة مرور <b>تجريبية</b> فقط. الفحص يصير داخل متصفحك ولا تُرسل الكلمة لأي خادم.</p>
+    <div class="row">
+      <input type="text" id="pw" placeholder="كلمة مرور تجريبية" dir="ltr" style="text-align:left" autocomplete="off">
+      <button class="send" id="pwBtn">قيّم</button>
+    </div>
+    <div class="result" id="pwResult"></div>
+  </section>
+
+  <footer>نموذج صغير دُرّب من الصفر على بيانات أمنية عربية — إجاباته إرشادية دفاعية،
+  وللحوادث الخطيرة راجع مختصاً أو الجهة الرسمية.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+});
+function addMsg(text,cls,meta){
+  const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text;
+  if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m);}
+  $('chat').appendChild(d); $('chat').scrollTop=$('chat').scrollHeight; return d;
+}
+addMsg('هلا بيك 🛡️ أنا G7 Shield. اسألني عن التصيّد، حماية الحسابات، أمن تطبيقك، أو شنو تسوي إذا انخترق حسابك.','bot');
+const examples=['حسابي انخترق شنو اسوي؟','شلون اعرف الرسالة تصيد؟','شلون احمي تطبيقي قبل النشر؟',
+ 'شنو التحقق بخطوتين؟','تسرب توكن البوت شنو اسوي؟','شلون ابدا اتعلم امن سيبراني؟'];
+examples.forEach(e=>{const c=document.createElement('button');c.className='chip';c.textContent=e;
+  c.onclick=()=>{$('q').value=e;ask();};$('chips').appendChild(c);});
+async function ask(){
+  const q=$('q').value.trim(); if(!q)return;
+  addMsg(q,'me'); $('q').value='';
+  const wait=addMsg('…أفكر','bot');
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:q})});
+    const d=await r.json(); wait.remove();
+    addMsg(d.answer,'bot',`الموضوع: ${d.title} · ثقة النموذج: ${Math.round(d.confidence*100)}%`);
+  }catch(e){wait.textContent='ما أكدر أوصل للخادم. شغّل النموذج بـ python3 app.py ثم افتح الصفحة منه.';}
+}
+$('sendBtn').onclick=ask;
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+async function post(path,payload,el){
+  el.style.display='block'; el.textContent='…جارٍ الفحص';
+  try{
+    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)});
+    const d=await r.json();
+    el.textContent=`النتيجة: ${d.level} (درجة الخطر ${d.score}/100)`+
+      (d.host?`\nالنطاق: ${d.host}`:'')+'\n'+d.flags.map(f=>'• '+f).join('\n');
+  }catch(e){el.textContent='ما أكدر أوصل للخادم. شغّل python3 app.py أولاً.';}
+}
+$('urlBtn').onclick=()=>post('/api/analyze-url',{url:$('url').value},$('urlResult'));
+$('msgBtn').onclick=()=>post('/api/analyze-message',{text:$('msg').value},$('msgResult'));
+$('pwBtn').onclick=()=>{
+  const pw=$('pw').value; let pool=0;
+  if(/[a-z]/.test(pw))pool+=26; if(/[A-Z]/.test(pw))pool+=26;
+  if(/[0-9]/.test(pw))pool+=10; if(/[^a-zA-Z0-9]/.test(pw))pool+=33;
+  let bits=pool?pw.length*Math.log2(pool):0; const notes=[];
+  if(/password|123456|qwerty|admin|letmein|abc123/i.test(pw)){bits-=30;notes.push('نمط شائع بالتسريبات.');}
+  if(/(.)\1{2,}/.test(pw)){bits-=10;notes.push('تكرار نفس الحرف.');}
+  if(pw.length<12)notes.push('أقصر من 12 حرفاً؛ الطول أهم عامل.');
+  bits=Math.max(bits,0);
+  const level=bits>=80?'قوية جداً 🟢':bits>=60?'قوية 🟢':bits>=40?'متوسطة 🟡':bits>=25?'ضعيفة 🟠':'ضعيفة جداً 🔴';
+  const el=$('pwResult'); el.style.display='block';
+  el.textContent=`القوة: ${level} (إنتروبيا تقريبية ${bits.toFixed(1)} بت، الطول ${pw.length})`+
+    (notes.length?'\n'+notes.map(n=>'• '+n).join('\n'):'\n• لا أنماط ضعيفة واضحة.')+
+    '\nالأفضل: عبارة طويلة مختلفة لكل حساب + تحقق بخطوتين.';
+};
+</script>
+</body>
+</html>

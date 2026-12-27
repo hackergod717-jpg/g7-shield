@@ -1,0 +1,22 @@
+{
+ "model": "G7 Shield AI v0.1.0",
+ "architecture": "Arabic normalization + word/char n-gram TF-IDF + multinomial Naive Bayes (alpha=0.1, NumPy, from scratch)",
+ "intents": 48,
+ "handwritten_examples": 194,
+ "augmented_examples": 2800,
+ "training_examples": 2994,
+ "features": 4288,
+ "parameters": 205824,
+ "cross_validation": {
+  "folds": 4,
+  "validated_on": "hand-written phrasings held out per fold",
+  "fold_accuracies": [
+   0.8814,
+   0.902,
+   0.875,
+   0.8889
+  ],
+  "mean_accuracy": 0.8868
+ },
+ "train_accuracy": 0.998
+}
