@@ -133,10 +133,7 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
 function showResult(el,d){
   el.style.display='block';
   el.textContent=`النتيجة: ${d.level} (درجة الخطر ${d.score}/100)`+
-    (d.host?`
-النطاق: ${d.host}`:'')+'
-'+d.flags.map(f=>'• '+f).join('
-');
+    (d.host?`\nالنطاق: ${d.host}`:'')+'\n'+d.flags.map(f=>'• '+f).join('\n');
 }
 $('urlBtn').onclick=()=>showResult($('urlResult'),G7Shield.analyzeUrl($('url').value));
 $('msgBtn').onclick=()=>showResult($('msgResult'),G7Shield.analyzeMessage($('msg').value));
@@ -144,11 +141,8 @@ $('pwBtn').onclick=()=>{
   const d=G7Shield.passwordStrength($('pw').value);
   const el=$('pwResult'); el.style.display='block';
   el.textContent=`القوة: ${d.level} (إنتروبيا تقريبية ${d.entropy_bits} بت، الطول ${d.length})`+
-    '
-'+d.notes.map(n=>'• '+n).join('
-')+
-    '
-الأفضل: عبارة طويلة مختلفة لكل حساب + تحقق بخطوتين.';
+    '\n'+d.notes.map(n=>'• '+n).join('\n')+
+    '\nالأفضل: عبارة طويلة مختلفة لكل حساب + تحقق بخطوتين.';
 };
 </script>
 </body>
