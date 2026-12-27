@@ -42,6 +42,14 @@
   .result{margin-top:14px;background:#0d1430;border:1px solid var(--border);
     border-radius:12px;padding:14px;line-height:1.9;display:none;white-space:pre-wrap}
   .note{color:var(--muted);font-size:13px;line-height:1.8}
+  .modes{display:flex;gap:8px;margin-bottom:12px}
+  .modes button{flex:1;background:#0d1430;color:var(--muted);border:1px solid var(--border);
+    border-radius:12px;padding:10px;cursor:pointer;font-size:15px;font-family:inherit}
+  .modes button.active{background:var(--accent);color:#06202b;font-weight:700;border-color:var(--accent)}
+  #llmBanner{display:none;background:#0d1430;border:1px solid var(--border);
+    border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.9}
+  #llmBar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+  #llmFill{height:100%;width:0;background:var(--accent2);transition:width .3s}
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.9}
 </style>
 </head>
@@ -61,6 +69,16 @@
   </div>
 
   <section class="panel active" id="chatPanel">
+    <div class="modes">
+      <button id="modeLlm" class="active">🧠 المتعلّم — يجاوب أي سؤال</button>
+      <button id="modeFast">⚡ السريع — إجابات جاهزة</button>
+    </div>
+    <div id="llmBanner">
+      <div id="llmText">النموذج المتعلّم يولّد إجاباته بنفسه ويفهم أسئلة جديدة ما تعلّمها حرفياً.
+      أول مرة يحتاج تنزيل نحو <b>460 ميغابايت</b> مرة واحدة (يُفضَّل واي فاي)، وبعدها يشتغل من ذاكرة المتصفح على جهازك.</div>
+      <div class="row"><button class="send" id="llmLoad">حمّل النموذج المتعلّم</button></div>
+      <div id="llmBar"><div id="llmFill"></div></div>
+    </div>
     <div id="chat"></div>
     <div class="row">
       <input type="text" id="q" placeholder="اسألني… مثال: حسابي انخترق شنو اسوي؟" autocomplete="off">
@@ -94,11 +112,13 @@
     <div class="result" id="pwResult"></div>
   </section>
 
-  <footer>نموذج صغير دُرّب من الصفر على بيانات أمنية عربية — إجاباته إرشادية دفاعية،
-  وللحوادث الخطيرة راجع مختصاً أو الجهة الرسمية.</footer>
+  <footer>الوضع السريع: نموذج صغير دُرّب من الصفر على بيانات أمنية عربية.
+  الوضع المتعلّم: نموذج لغة مفتوح (Qwen2.5-0.5B) يعمل على جهازك ويولّد إجاباته بنفسه،
+  وقد يخطئ أحياناً — للحوادث الخطيرة راجع مختصاً أو الجهة الرسمية.</footer>
 </div>
 
 <script src="model.js"></script>
+<script src="llm.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let MODEL=null;
@@ -115,15 +135,51 @@ function addMsg(text,cls,meta){
 const loading=addMsg('جارٍ تحميل النموذج على جهازك…','bot');
 fetch('model.json').then(r=>r.json()).then(data=>{
   MODEL=G7Shield.prepare(data); loading.remove();
-  addMsg('هلا بيك 🛡️ أنا G7 Shield، وأشتغل هسه بالكامل على جهازك. اسألني عن التصيّد، حماية الحسابات، أمن تطبيقك، أو شنو تسوي إذا انخترق حسابك.','bot');
+  addMsg('هلا بيك 🛡️ أنا G7 Shield. الوضع السريع جاهز هسه، وإذا حمّلت النموذج المتعلّم أكدر أجاوبك على أي سؤال بإجابات أولّدها بنفسي.','bot');
 }).catch(()=>{loading.textContent='تعذّر تحميل النموذج. حدّث الصفحة وحاول مرة ثانية.';});
 const examples=['حسابي انخترق شنو اسوي؟','شلون اعرف الرسالة تصيد؟','شلون احمي تطبيقي قبل النشر؟',
  'شنو التحقق بخطوتين؟','تسرب توكن البوت شنو اسوي؟','شلون ابدا اتعلم امن سيبراني؟'];
 examples.forEach(e=>{const c=document.createElement('button');c.className='chip';c.textContent=e;
   c.onclick=()=>{$('q').value=e;ask();};$('chips').appendChild(c);});
-function ask(){
+let MODE='llm', LLM_READY=false, LLM_BUSY=false;
+function setMode(m){
+  MODE=m;
+  $('modeLlm').classList.toggle('active',m==='llm');
+  $('modeFast').classList.toggle('active',m==='fast');
+  $('llmBanner').style.display=(m==='llm'&&!LLM_READY)?'block':'none';
+}
+$('modeLlm').onclick=()=>setMode('llm');
+$('modeFast').onclick=()=>setMode('fast');
+setMode('llm');
+$('llmLoad').onclick=async()=>{
+  $('llmLoad').disabled=true;
+  $('llmBar').style.display='block';
+  $('llmText').textContent='جارٍ تنزيل النموذج المتعلّم على جهازك… لا تغلق الصفحة.';
+  try{
+    await G7LLM.load(p=>{$('llmFill').style.width=p+'%';
+      $('llmText').textContent='جارٍ تنزيل النموذج المتعلّم… '+p+'%';});
+    LLM_READY=true; setMode('llm');
+    addMsg('تم 🧠 النموذج المتعلّم جاهز على جهازك. اسألني أي سؤال، حتى لو ما سألته قبل.','bot');
+  }catch(e){
+    $('llmLoad').disabled=false;
+    $('llmText').textContent='تعذّر تحميل النموذج المتعلّم على هذا الجهاز أو المتصفح. جرّب متصفح Chrome حديثاً، أو استخدم الوضع السريع.';
+  }
+};
+async function ask(){
   const q=$('q').value.trim(); if(!q)return;
   addMsg(q,'me'); $('q').value='';
+  if(MODE==='llm'){
+    if(!LLM_READY){addMsg('حمّل النموذج المتعلّم أولاً من الزر فوك، أو بدّل للوضع السريع.','bot');return;}
+    if(LLM_BUSY){addMsg('انتظر أكمل جوابي الحالي.','bot');return;}
+    LLM_BUSY=true;
+    const bubble=addMsg('…أفكر','bot');
+    try{
+      await G7LLM.chat(q,text=>{bubble.textContent=text;
+        $('chat').scrollTop=$('chat').scrollHeight;});
+    }catch(e){bubble.textContent='صار خطأ أثناء توليد الجواب. جرّب مرة ثانية أو سؤالاً أقصر.';}
+    LLM_BUSY=false;
+    return;
+  }
   if(!MODEL){addMsg('النموذج بعده يتحمّل، انتظر ثانية وجرّب مرة ثانية.','bot');return;}
   const d=G7Shield.predict(MODEL,q);
   addMsg(d.answer,'bot',`الموضوع: ${d.title} · ثقة النموذج: ${Math.round(d.confidence*100)}%`);
