@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G7 Multi AI — سؤال واحد، 4 نماذج ترد</title>
+<meta name="description" content="اسأل سؤالًا واحدًا وشاهد إجابات 4 نماذج ذكاء اصطناعي مجانية جنبًا إلى جنب. من G7 Labs.">
+<style>
+:root{--bg:#0b0f17;--card:#141b29;--card2:#1a2336;--txt:#eef2f8;--mut:#93a1b8;--acc:#22c55e;--acc2:#38bdf8;--line:#26324a;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#14351f,transparent),radial-gradient(800px 500px at 10% 0,#0e2a3d,transparent),var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+header{text-align:center;padding:18px 0 8px}
+.logo{font-size:42px;font-weight:900;letter-spacing:.5px}.logo b{color:var(--acc)}
+.sub{color:var(--mut);margin-top:4px;font-size:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}
+.step{display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:var(--mut);line-height:1.7}
+.num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--acc);color:#04150a;font-weight:800;display:grid;place-items:center}
+a.btn,button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+a.btn{background:var(--acc2);color:#04121d}
+button.main{background:var(--acc);color:#04150a;width:100%;padding:15px;font-size:18px}
+button.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+input,textarea{width:100%;background:#0d1320;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;font-family:inherit}
+textarea{min-height:96px;resize:vertical;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}
+.note{color:var(--mut);font-size:14px;line-height:1.8}
+.ok{color:var(--acc)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.model{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:190px;display:flex;flex-direction:column}
+.model h3{margin:0 0 4px;font-size:17px}.mid{color:var(--mut);font-size:12px;direction:ltr;text-align:right;word-break:break-all}
+.ans{white-space:pre-wrap;line-height:1.85;margin-top:12px;flex:1}
+.status{color:var(--mut);margin-top:12px;line-height:1.8}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-3px;margin-left:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+.copy{align-self:flex-start;margin-top:12px;padding:8px 14px;font-size:14px}
+footer{text-align:center;color:var(--mut);margin-top:26px;line-height:1.9}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">G7 <b>Multi AI</b></div>
+<div class="sub">سؤال واحد… و4 نماذج ذكاء اصطناعي ترد عليك جنب بعض 🤯</div>
+</header>
+
+<section class="panel">
+<div class="step"><div class="num">1</div><div>جيب مفتاحك المجاني من OpenRouter (بدون بطاقة). سجّل دخول بحساب Google ثم اضغط <b>Create Key</b> وانسخ المفتاح.<br><a class="btn" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">افتح OpenRouter وجيب المفتاح</a></div></div>
+<div class="step"><div class="num">2</div><div style="flex:1">الصق المفتاح هنا. يبقى محفوظًا بجهازك فقط، وما يروح لأي مكان غير OpenRouter.
+<div class="row"><input id="key" type="password" placeholder="sk-or-..." autocomplete="off" dir="ltr"><button class="ghost" id="saveKey" style="flex:0 0 auto">حفظ المفتاح</button></div>
+<div class="note" id="keyState"></div></div></div>
+<div class="step"><div class="num">3</div><div>اكتب سؤالك واضغط إرسال. الحد المجاني 50 طلب باليوم، وكل سؤال يستهلك 4 طلبات (واحد لكل نموذج)، يعني تقريبًا 12 سؤال باليوم.</div></div>
+</section>
+
+<section class="panel">
+<textarea id="q" placeholder="اكتب سؤالك هنا… مثلًا: اشرح لي الذكاء الاصطناعي ببساطة"></textarea>
+<div class="row"><button class="main" id="send">اسأل النماذج الأربعة 🚀</button></div>
+<div class="note" id="modelsState">دا أجيب قائمة النماذج المجانية المتوفرة هسه…</div>
+</section>
+
+<div class="grid" id="grid"></div>
+
+<footer>من <b>G7 Labs</b> — نبني تطبيقات وقصصًا تصل للناس<br>
+جرّب أيضًا <a href="https://g7gram-production.up.railway.app/services">خدماتنا</a> وتطبيق <a href="https://g7gram-production.up.railway.app/G7gram.apk">G7gram</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const grid=$("grid"), keyInput=$("key");
+let models=[];
+keyInput.value=localStorage.getItem("g7_openrouter_key")||"";
+function keyMsg(){ $("keyState").innerHTML=keyInput.value.trim()?'<span class="ok">المفتاح محفوظ بجهازك ✅</span>':'لسه ما حطيت مفتاح.'; }
+keyMsg();
+$("saveKey").onclick=()=>{ localStorage.setItem("g7_openrouter_key",keyInput.value.trim()); keyMsg(); };
+
+const prefer=["google/","nvidia/","deepseek/","qwen/","meta-llama/","mistralai/","openai/","microsoft/"];
+async function loadModels(){
+  try{
+    const r=await fetch("https://openrouter.ai/api/v1/models");
+    const j=await r.json();
+    let free=(j.data||[]).filter(m=>m.id.endsWith(":free"));
+    // نماذج نصية فقط إن توفرت معلومات الوسائط
+    const text=free.filter(m=>{const a=m.architecture||{};const out=a.output_modalities||a.modality||"";return JSON.stringify(out).includes("text");});
+    if(text.length>=4) free=text;
+    const picked=[], used=new Set();
+    for(const p of prefer){ const m=free.find(x=>x.id.startsWith(p)&&!used.has(x.id.split("/")[0])); if(m){picked.push(m);used.add(m.id.split("/")[0]);} if(picked.length===4)break; }
+    for(const m of free){ if(picked.length===4)break; if(!picked.includes(m))picked.push(m); }
+    models=picked;
+    $("modelsState").textContent=models.length?("النماذج الجاهزة هسه: "+models.map(m=>m.name||m.id).join(" • ")):"ما لكيت نماذج مجانية هسه، جرّب بعد شوية.";
+    render();
+  }catch(e){ $("modelsState").innerHTML='<span class="bad">ما كدرت أجيب قائمة النماذج. تأكد من الإنترنت وحدّث الصفحة.</span>'; }
+}
+function render(){
+  grid.innerHTML=models.map((m,i)=>'<article class="model"><h3>'+esc(m.name||m.id)+'</h3><div class="mid">'+esc(m.id)+'</div><div class="status" id="st'+i+'">بانتظار سؤالك…</div><div class="ans" id="an'+i+'"></div><button class="ghost copy" id="cp'+i+'" hidden>نسخ الإجابة</button></article>').join("");
+  models.forEach((m,i)=>{ $("cp"+i).onclick=()=>navigator.clipboard.writeText($("an"+i).textContent); });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function askOne(m,i,q,key){
+  const st=$("st"+i), an=$("an"+i), cp=$("cp"+i);
+  st.innerHTML='<span class="spin"></span>دا يفكّر…'; an.textContent=""; cp.hidden=true;
+  try{
+    const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",
+      headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":location.href,"X-Title":"G7 Multi AI"},
+      body:JSON.stringify({model:m.id,messages:[{role:"system",content:"أجب بالعربية بوضوح وبساطة، ورتّب إجابتك."},{role:"user",content:q}]})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      let msg=(j.error&&j.error.message)||("خطأ "+r.status);
+      if(r.status===401)msg="المفتاح غلط أو منتهي. تأكد منه وانسخه من جديد.";
+      if(r.status===429)msg="وصلت حد الطلبات المجانية هسه. انتظر شوية أو جرّب باجر.";
+      if(r.status===402)msg="هذا النموذج يحتاج رصيد. جرّب سؤال ثاني حتى تتبدل النماذج المجانية.";
+      st.innerHTML='<span class="bad">'+esc(msg)+'</span>'; return;
+    }
+    const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    st.textContent=""; an.textContent=txt||"وصل رد فارغ من هذا النموذج."; cp.hidden=!txt;
+  }catch(e){ st.innerHTML='<span class="bad">انقطع الاتصال بهذا النموذج. جرّب مرة ثانية.</span>'; }
+}
+
+$("send").onclick=async()=>{
+  const key=keyInput.value.trim(), q=$("q").value.trim();
+  if(!key){ $("keyState").innerHTML='<span class="bad">حط مفتاح OpenRouter أولًا (الخطوة 1 و2 فوك).</span>'; keyInput.focus(); return; }
+  if(!q){ $("q").focus(); return; }
+  if(!models.length){ await loadModels(); if(!models.length)return; }
+  localStorage.setItem("g7_openrouter_key",key); keyMsg();
+  $("send").disabled=true; $("send").textContent="دا تسأل النماذج…";
+  await Promise.all(models.map((m,i)=>askOne(m,i,q,key)));
+  $("send").disabled=false; $("send").textContent="اسأل النماذج الأربعة 🚀";
+};
+loadModels();
+</script>
+</body>
+</html>
